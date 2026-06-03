@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validador de Senha & Segurança</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #313244;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #cba6f7;
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #a6adc8;
+        }
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #45475a;
+            border-radius: 6px;
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="password"]:focus {
+            border-color: #cba6f7;
+        }
+        .meter {
+            height: 8px;
+            background-color: #45475a;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        .meter-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s, background-color 0.3s;
+        }
+        .feedback {
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+        .requirements {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .requirements li {
+            margin-bottom: 8px;
+            color: #f38ba8;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        .requirements li.valid {
+            color: #a6e3a1;
+        }
+        .requirements li::before {
+            content: "✕ ";
+            margin-right: 8px;
+        }
+        .requirements li.valid::before {
+            content: "✓ ";
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Verificador de Senha</h2>
+    <div class="input-group">
+        <label for="password">Digite sua senha:</label>
+        <input type="password" id="password" placeholder="Sua senha secreta...">
+    </div>
+    
+    <div class="meter">
+        <div id="meter-bar" class="meter-bar"></div>
+    </div>
+    <div id="feedback" class="feedback" style="color: #f38ba8;">Muito Fraca</div>
+
+    <ul class="requirements">
+        <li id="req-length">Pelo menos 8 caracteres</li>
+        <li id="req-upper">Uma letra maiúscula</li>
+        <li id="req-lower">Uma letra minúscula</li>
+        <li id="req-number">Um número</li>
+        <li id="req-special">Um caractere especial (@, #, $, etc.)</li>
+    </ul>
+</div>
+
+<script>
+    const passwordInput = document.getElementById('password');
+    const meterBar = document.getElementById('meter-bar');
+    const feedback = document.getElementById('feedback');
+
+    const reqs = {
+        length: document.getElementById('req-length'),
+        upper: document.getElementById('req-upper'),
+        lower: document.getElementById('req-lower'),
+        number: document.getElementById('req-number'),
+        special: document.getElementById('req-special')
+    };
+
+    passwordInput.addEventListener('input', () => {
+        const value = passwordInput.value;
+        let score = 0;
+
+        // Validações
+        const checks = {
+            length: value.length >= 8,
+            upper: /[A-Z]/.test(value),
+            lower: /[a-z]/.test(value),
+            number: /[0-9]/.test(value),
+            special: /[^A-Za-z0-9]/.test(value)
+        };
+
+        // Atualiza a lista de requisitos visualmente
+        for (const key in checks) {
+            if (checks[key]) {
+                reqs[key].classList.add('valid');
+                score++;
+            } else {
+                reqs[key].classList.remove('valid');
+            }
+        }
+
+        // Se o campo estiver vazio
+        if (value.length === 0) score = 0;
+
+        // Atualiza a barra de força e o texto
+        let width = (score / 5) * 100;
+        meterBar.style.width = `${width}%`;
+
+        if (score === 0) {
+            meterBar.style.backgroundColor = '#45475a';
+            feedback.innerText = "Vazio";
+            feedback.style.color = "#a6adc8";
+        } else if (score <= 2) {
+            meterBar.style.backgroundColor = '#f38ba8'; // Vermelho
+            feedback.innerText = "Fraca";
+            feedback.style.color = "#f38ba8";
+        } else if (score <= 4) {
+            meterBar.style.backgroundColor = '#f9e2af'; // Amarelo
+            feedback.innerText = "Média";
+            feedback.style.color = "#f9e2af";
+        } else {
+            meterBar.style.backgroundColor = '#a6e3a1'; // Verde
+            feedback.innerText = "Forte! 💪";
+            feedback.style.color = "#a6e3a1";
+        }
+    });
+</script>
+
+</body>
+</html>
